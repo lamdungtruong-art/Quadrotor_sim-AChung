@@ -3,40 +3,9 @@ from euler2quat import (
     normalize_quaternion,
     euler_to_quaternion,
     quaternion_to_euler,
-    quat_multiply
+    quat_multiply,
+    quaternion_to_rotation_matrix
 )
-
-def quaternion_to_rotation_matrix(q: np.ndarray) -> np.ndarray:
-    """
-    Rotation matrix từ Body frame sang NED frame.
-
-    Quaternion convention:
-        q = [q0, q1, q2, q3]
-        q0: scalar part
-        q1, q2, q3: vector part
-
-    """
-    q0, q1, q2, q3 = normalize_quaternion(q)
-
-    R_b2e = np.array([
-        [
-            1 - 2*(q2**2 + q3**2),
-            2*(q1*q2 - q0*q3),
-            2*(q1*q3 + q0*q2)
-        ],
-        [
-            2*(q1*q2 + q0*q3),
-            1 - 2*(q1**2 + q3**2),
-            2*(q2*q3 - q0*q1)
-        ],
-        [
-            2*(q1*q3 - q0*q2),
-            2*(q2*q3 + q0*q1),
-            1 - 2*(q1**2 + q2**2)
-        ]
-    ])
-
-    return R_b2e
 
 
 def quaternion_derivative(q: np.ndarray,

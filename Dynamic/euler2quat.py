@@ -79,3 +79,65 @@ def rotate_vector_by_quat(r: np.ndarray, q: np.ndarray) -> np.ndarray:
     u = np.array([x, y, z])
     t = 2.0 * np.cross(u, r)
     return r + w * t + np.cross(u, t)
+
+def quaternion_to_rotation_matrix(q: np.ndarray) -> np.ndarray:
+    """
+    Rotation matrix từ Body frame sang NED frame.
+
+    Quaternion convention:
+        q = [q0, q1, q2, q3]
+        q0: scalar part
+        q1, q2, q3: vector part
+
+    """
+    q0, q1, q2, q3 = normalize_quaternion(q)
+
+    R_b2e = np.array([
+        [
+            1 - 2*(q2**2 + q3**2),
+            2*(q1*q2 - q0*q3),
+            2*(q1*q3 + q0*q2)
+        ],
+        [
+            2*(q1*q2 + q0*q3),
+            1 - 2*(q1**2 + q3**2),
+            2*(q2*q3 - q0*q1)
+        ],
+        [
+            2*(q1*q3 - q0*q2),
+            2*(q2*q3 + q0*q1),
+            1 - 2*(q1**2 + q2**2)
+        ]
+    ])
+
+    return R_b2e
+
+def rotmat_to_quat(R: np.ndarray) -> np.ndarray:
+    """Chuyển ma trận quay 3x3 sang quaternion đơn vị [w, x, y, z]."""
+    tr = np.trace(R)
+    if tr > 0:
+        S = np.sqrt(tr + 1.0) * 2.0
+        w = 0.25 * S
+        x = (R[2, 1] - R[1, 2]) / S
+        y = (R[0, 2] - R[2, 0]) / S
+        z = (R[1, 0] - R[0, 1]) / S
+    elif (R[0, 0] > R[1, 1]) and (R[0, 0] > R[2, 2]):
+        S = np.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2.0
+        w = (R[2, 1] - R[1, 2]) / S
+        x = 0.25 * S
+        y = (R[0, 1] + R[1, 0]) / S
+        z = (R[0, 2] + R[2, 0]) / S
+    elif R[1, 1] > R[2, 2]:
+        S = np.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2.0
+        w = (R[0, 2] - R[2, 0]) / S
+        x = (R[0, 1] + R[1, 0]) / S
+        y = 0.25 * S
+        z = (R[1, 2] + R[2, 1]) / S
+    else:
+        S = np.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2.0
+        w = (R[1, 0] - R[0, 1]) / S
+        x = (R[0, 2] + R[2, 0]) / S
+        y = (R[1, 2] + R[2, 1]) / S
+        z = 0.25 * S
+    q = np.array([w, x, y, z])
+    return q / np.linalg.norm(q)
